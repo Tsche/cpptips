@@ -19,7 +19,7 @@ void create_widget(Widget** ptr);
 Being a good C++ developer, you want to manage your Widgets with smart pointers. This means that you need to do a little dance to set up the ownership:
 
 ```cpp
-std::unique_ptr<Widget> ptr();
+std::unique_ptr<Widget> ptr{};
 // Needs a separate variable otherwise we try to take the address of an rvalue
 Widget* raw_ptr = nullptr;
 create_widget(&raw_ptr);
@@ -33,7 +33,7 @@ C++23 gives you a better way to do this, with `std::out_ptr`.
 `std::out_ptr` takes a smart pointer and creates an object of type `std::out_ptr_t`, whose construction and destruction will automatically handle getting the underlying pointer, passing it into the function, and resetting it into your smart pointer for you. The above code just becomes:
 
 ```cpp
-std::unique_ptr<Widget> ptr();
+std::unique_ptr<Widget> ptr{};
 create_widget(std::out_ptr(ptr));
 ```
 
@@ -42,7 +42,7 @@ For functions which replace an existing instance instead of creating a fresh one
 ```cpp
 auto ptr = std::make_unique<Widget>(...);
 auto raw_ptr = ptr.release(); // Must be release specifically to prevent a double free.
-replace_widget(raw_ptr);
+replace_widget(&raw_ptr);
 ptr.reset(raw_ptr);           // Again, forget this and we leak
 ```
 
@@ -57,7 +57,7 @@ This is more than just a convenience wrapper, however. It adds RAII-style leak-p
 
 ```cpp
 auto raw_ptr = ptr.release();
-if(replace_widget(raw_ptr) != 0){
+if(replace_widget(&raw_ptr) != 0){
     return -1;  // Whoops, you just leaked the object at the end of raw_ptr
 }
 ptr.reset(raw_ptr);
