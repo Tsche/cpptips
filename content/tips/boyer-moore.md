@@ -54,7 +54,7 @@ auto ci_searcher = std::boyer_moore_searcher{
   [=](char lhs, char rhs) { return lower(lhs) == lower(rhs); }};
 ```
 
-C++17 also includes a `std::default_searcher` which just delegates to the original C++98 implementation.
+C++17 also includes a `std::default_searcher` which just delegates to the original C++98 implementation. This means that the original `std::search` algorithm can have the same interface as the searchers, so generic code can accept any searcher and you can swap between them when profiling.
 
 The theoretical worst-case complexity is still O(n x m) for all searchers, but the ability to skip ahead on mismatches offered by Boyer-Moore can mean real complexity approaches O(n / m) for favourable input. However, the cost of better searching is additional semantic requirements on your ranges:
 
