@@ -58,9 +58,9 @@ C++17 also includes a `std::default_searcher` which just delegates to the origin
 
 The theoretical worst-case complexity is still O(n x m) for all searchers, but the ability to skip ahead on mismatches offered by Boyer-Moore can mean real complexity approaches O(n / m) for favourable input. However, the cost of better searching is additional semantic requirements on your ranges:
 
-* The searchers hold a *view* of the needle, and that view will dangle if the needle is destroyed.
-* Both the needle and the haystack require random access iterators, rather than the forward iterators required by a plain `std::search`.
-* The value type of the range must be hashable and equality comparable.
-* The construction of the searcher allocates its tables, and this can throw.
+- The searchers hold a _view_ of the needle, and that view will dangle if the needle is destroyed.
+- Both the needle and the haystack require random access iterators, rather than the forward iterators required by a plain `std::search`.
+- The value type of the range must be hashable and equality comparable.
+- The construction of the searcher allocates its tables, and this can throw.
 
 Like all optimisations, you should profile your code before and after to determine whether these searchers improve your performance. The upfront cost of creating the searcher's internal tables can frequently outweigh any gains over the naive approach. The typical use-case where these searchers will come out on top is searching for long needles in very large haystacks: for small needles and small strings, `std::string::find` will frequently win out; and for needles in the order of tens of bytes, a modern SIMD-based search is hard to beat.
